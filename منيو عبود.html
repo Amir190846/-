@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم بيتزا عبود</title>
+    <style>
+        :root {
+            --primary: #d32f2f;
+            --accent: #ff9800;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #ffffff;
+            --text-muted: #aaaaaa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1000') center/cover;
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        header h1 {
+            color: var(--accent);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #333;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card h3 {
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .price-add {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* Floating Cart Bar */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #1f1f1f;
+            border-top: 2px solid var(--primary);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        .cart-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-checkout {
+            background-color: #2e7d32;
+        }
+
+        .btn-checkout:hover {
+            background-color: #1b5e20;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background-color: #2a2a2a;
+            color: #fff;
+        }
+
+        .cart-items-list {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .close-btn {
+            background: #555;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍕 مطعم بيتزا عبود 🍕</h1>
+        <p>أطيب بيتزا بأقوى النكهات والأسرار الخاصة!</p>
+    </header>
+
+    <div class="container">
+        <div class="menu-grid" id="menu">
+            <!-- المنتجات تتولد هنا عبر الجافاسكربت -->
+        </div>
+    </div>
+
+    <!-- شريط السلة السفلي -->
+    <div class="cart-bar">
+        <div class="cart-info">
+            <span>العناصر: <b id="cart-count">0</b></span>
+            <span>المجموع: <b id="cart-total">0</b> د.ع</span>
+        </div>
+        <button class="btn btn-checkout" onclick="openModal()">إتمام الطلب 🛒</button>
+    </div>
+
+    <!-- نافذة إتمام الطلب -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <h2>تفاصيل الطلب</h2>
+            <div class="cart-items-list" id="modal-cart-items">
+                <!-- تفاصيل المنتجات -->
+            </div>
+            <form id="orderForm" onsubmit="sendOrder(event)">
+                <div class="form-group">
+                    <label>الاسم الكامل:</label>
+                    <input type="text" id="custName" required placeholder="أدخل اسمك">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="custPhone" required placeholder="07XXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label>العنوان الكامل:</label>
+                    <textarea id="custAddress" required rows="2" placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end;">
+                    <button type="button" class="btn close-btn" onclick="closeModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-checkout" id="submitBtn">تأكيد وإرسال الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المنتجات بالأسعار المطلوبة (5000 - 15000)
+        const products = [
+            { id: 1, name: "بيتزا الخضار المشكلة", price: 5000, desc: "خضار طازجة مع جبن موزاريلا ونكهة خاصة.", img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?q=80&w=400" },
+            { id: 2, name: "بيتزا مارجريتا الملكية", price: 7000, desc: "صلصة طماطم غنية مع جبن الموزاريلا الفاخر.", img: "https://images.unsplash.com/photo-1604382355076-af4b0eb60143?q=80&w=400" },
+            { id: 3, name: "بيتزا السلامي الفاخرة", price: 9000, desc: "شرائح السلامي البقري مع الجبن الذائب.", img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?q=80&w=400" },
+            { id: 4, name: "بيتزا دجاج بالباربيكيو", price: 11000, desc: "قطع دجاج مشوي مع صوص الباربيكيو والجبن.", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400" },
+            { id: 5, name: "بيتزا لحم سوبر سبايسي", price: 13000, desc: "لحم مفروم حار مع الفلفل الأنهار والصلصة الحارة.", img: "https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?q=80&w=400" },
+            { id: 6, name: "بيتزا عبود الخاصة (مشكل لحوم)", price: 15000, desc: "خلطة عبود الخاصة: سلامي، دجاج، لحم، وجبن مضاعف.", img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?q=80&w=400" }
+        ];
+
+        let cart = {};
+
+        // بيانات البوت
+        const BOT_TOKEN = "8569961153:AAFAw43zFRtOwnbQVBVWuVD4hmii5F5LrYE";
+        const CHAT_ID = "6181488680";
+
+        // عرض المنتجات
+        function renderMenu() {
+            const menuContainer = document.getElementById('menu');
+            menuContainer.innerHTML = products.map(p => `
+                <div class="card">
+                    <img src="${p.img}" alt="${p.name}">
+                    <div class="card-content">
+                        <div>
+                            <h3>${p.name}</h3>
+                            <p>${p.desc}</p>
+                        </div>
+                        <div class="price-add">
+                            <span class="price">${p.price.toLocaleString()} د.ع</span>
+                            <button class="btn" onclick="addToCart(${p.id})">إضافة +</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // إضافة للسلة
+        function addToCart(id) {
+            if (cart[id]) {
+                cart[id].qty++;
+            } else {
+                const p = products.find(prod => prod.id === id);
+                cart[id] = { ...p, qty: 1 };
+            }
+            updateCartUI();
+        }
+
+        // تحديث واجهة السلة
+        function updateCartUI() {
+            let total = 0;
+            let count = 0;
+            for (let id in cart) {
+                total += cart[id].price * cart[id].qty;
+                count += cart[id].qty;
+            }
+            document.getElementById('cart-total').innerText = total.toLocaleString();
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        function openModal() {
+            if (Object.keys(cart).length === 0) {
+                alert("السلة فارغة! قم بإضافة بعض البيتزا أولاً.");
+                return;
+            }
+            
+            const list = document.getElementById('modal-cart-items');
+            list.innerHTML = '';
+            for (let id in cart) {
+                const item = cart[id];
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <span>${item.name} (x${item.qty})</span>
+                        <span>${(item.price * item.qty).toLocaleString()} د.ع</span>
+                    </div>
+                `;
+            }
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        // إرسال الطلب إلى بوت التليجرام
+        async function sendOrder(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const address = document.getElementById('custAddress').value;
+            const submitBtn = document.getElementById('submitBtn');
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "جاري الإرسال...";
+
+            // تجهيز نص الرسالة للتليجرام
+            let message = `🍕 *طلب جديد من مطعم بيتزا عبود* 🍕\n\n`;
+            message += `👤 *الاسم:* ${name}\n`;
+            message += `📞 *الهاتف:* ${phone}\n`;
+            message += `📍 *العنوان:* ${address}\n\n`;
+            message += `🛒 *الطلبات:*\n`;
+
+            let total = 0;
+            for (let id in cart) {
+                const item = cart[id];
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+                message += `- ${item.name} × ${item.qty} = ${itemTotal.toLocaleString()} د.ع\n`;
+            }
+
+            message += `\n💰 *المجموع الكلي:* ${total.toLocaleString()} د.ع`;
+
+            // إرسال الطلب عبر Telegram API
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: message,
+                        parse_mode: 'Markdown'
+                    })
+                });
+
+                if (response.ok) {
+                    alert("تم إرسال طلبك بنجاح! سنقوم بالاتصال بك قريباً.");
+                    cart = {};
+                    updateCartUI();
+                    closeModal();
+                    document.getElementById('orderForm').reset();
+                } else {
+                    alert("حدث خطأ أثناء إرسال الطلب، يرجى المحاولة لاحقاً.");
+                }
+            } catch (error) {
+                alert("تعذر الاتصال بالخادم، التأكد من الاتصال بالإنترنت.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "تأكيد وإرسال الطلب";
+            }
+        }
+
+        // تشغيل الصفحة
+        renderMenu();
+    </script>
+</body>
+</html>
